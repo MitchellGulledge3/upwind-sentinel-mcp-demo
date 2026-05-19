@@ -1,0 +1,33 @@
+UpwindLogsAssetsDemo_CL
+| where TimeGenerated >= ago(7d)
+| extend
+    HasSensitiveAtRest = tobool(sensitive_data_at_rest.has_sensitive_data),
+    HasSensitiveInTransit = tobool(sensitive_data_in_transit.has_sensitive_data),
+    SensitiveTypes = tostring(sensitive_data_at_rest.types),
+    SensitiveTransitTypes = tostring(sensitive_data_in_transit.types),
+    NetRiskLvl = tostring(network_risk.level),
+    VulnRiskLvl = tostring(vulnerability_risk.level),
+    DetectRiskLvl = tostring(detection_risk.level),
+    PrivRiskLvl = tostring(high_privilege_risk.level),
+    NetRiskScore = toint(network_risk.score),
+    VulnRiskScore = toint(vulnerability_risk.score)
+| where HasSensitiveAtRest or HasSensitiveInTransit
+| extend AnyHighRisk = NetRiskLvl in ("Critical","High") or VulnRiskLvl in ("Critical","High") or DetectRiskLvl in ("Critical","High") or PrivRiskLvl in ("Critical","High")
+| extend InternetFacing = array_length(public_ip_addresses) > 0
+| summarize
+    SensitiveAssets = count(),
+    SensitiveAndCriticalRisk = countif(AnyHighRisk),
+    SensitiveAndInternetFacing = countif(InternetFacing),
+    SensitiveAndUnprotected = countif(protected_by == "none" or isempty(protected_by)),
+    PII_Count = countif(SensitiveTypes has "PII" or SensitiveTransitTypes has "PII"),
+    PCI_Count = countif(SensitiveTypes has "PCI" or SensitiveTransitTypes has "PCI"),
+    PHI_Count = countif(SensitiveTypes has "PHI" or SensitiveTransitTypes has "PHI"),
+    Secrets_Count = countif(SensitiveTypes has "Secrets" or SensitiveTypes has "Credentials"),
+    MaxVulnScore = max(VulnRiskScore),
+    AvgVulnScore = avg(VulnRiskScore),
+    ExampleAssets = make_set(name, 15),
+    ExampleResourceTypes = make_set(resource_type, 10),
+    ExampleSensitiveTypes = make_set(SensitiveTypes, 10)
+    by cloud_provider, region
+| order by SensitiveAndCriticalRisk desc, SensitiveAssets desc
+| take 25

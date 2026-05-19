@@ -1,0 +1,32 @@
+UpwindLogsAssetsDemo_CL
+| where TimeGenerated >= ago(7d)
+| extend
+    PrivRiskLvl = tostring(high_privilege_risk.level),
+    PrivRiskScore = toint(high_privilege_risk.score),
+    PrivRiskReason = tostring(high_privilege_risk.reason),
+    NetRiskLvl = tostring(network_risk.level),
+    VulnRiskLvl = tostring(vulnerability_risk.level),
+    HasPublicIp = array_length(public_ip_addresses) > 0
+| where PrivRiskLvl in ("Critical","High")
+| extend BlastFactor = case(
+    HasPublicIp and PrivRiskLvl == "Critical", 4,
+    HasPublicIp and PrivRiskLvl == "High", 3,
+    PrivRiskLvl == "Critical", 2,
+    1
+  )
+| summarize
+    HighPrivilegeAssets = count(),
+    CriticalPrivilege = countif(PrivRiskLvl == "Critical"),
+    HighPrivilege = countif(PrivRiskLvl == "High"),
+    InternetExposedAndPrivileged = countif(HasPublicIp),
+    AlsoVulnerable = countif(VulnRiskLvl in ("Critical","High")),
+    AlsoNetworkRisky = countif(NetRiskLvl in ("Critical","High")),
+    AvgPrivScore = avg(PrivRiskScore),
+    MaxPrivScore = max(PrivRiskScore),
+    MaxBlastFactor = max(BlastFactor),
+    ExampleAssets = make_set(name, 15),
+    ExampleReasons = make_set(PrivRiskReason, 10),
+    ExampleResourceTypes = make_set(resource_type, 10)
+    by cloud_provider, cloud_account_id, region
+| order by HighPrivilegeAssets desc, MaxBlastFactor desc
+| take 25

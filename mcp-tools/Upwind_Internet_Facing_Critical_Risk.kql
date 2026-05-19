@@ -1,0 +1,30 @@
+UpwindLogsAssetsDemo_CL
+| where TimeGenerated >= ago(7d)
+| extend
+    NetRiskLvl = tostring(network_risk.level),
+    VulnRiskLvl = tostring(vulnerability_risk.level),
+    DetectRiskLvl = tostring(detection_risk.level),
+    NetRiskScore = toint(network_risk.score),
+    VulnRiskScore = toint(vulnerability_risk.score),
+    DetectRiskScore = toint(detection_risk.score),
+    PublicIps = tostring(public_ip_addresses)
+| where array_length(public_ip_addresses) > 0
+| where NetRiskLvl in ("Critical","High") or VulnRiskLvl in ("Critical","High") or DetectRiskLvl in ("Critical","High")
+| extend
+    CombinedRiskScore = NetRiskScore + VulnRiskScore + DetectRiskScore,
+    Unprotected = protected_by == "none" or isempty(protected_by)
+| summarize
+    ExposedAssets = count(),
+    CriticalNetwork = countif(NetRiskLvl == "Critical"),
+    CriticalVuln = countif(VulnRiskLvl == "Critical"),
+    CriticalDetection = countif(DetectRiskLvl == "Critical"),
+    UnprotectedExposed = countif(Unprotected),
+    MaxCombinedScore = max(CombinedRiskScore),
+    AvgCombinedScore = avg(CombinedRiskScore),
+    ExampleAssets = make_set(name, 15),
+    ExampleResourceTypes = make_set(resource_type, 10),
+    ExampleTechnologies = make_set(technologies, 15),
+    ExamplePublicIps = make_set(PublicIps, 10)
+    by cloud_provider, region, cloud_account_id
+| order by ExposedAssets desc, MaxCombinedScore desc
+| take 25

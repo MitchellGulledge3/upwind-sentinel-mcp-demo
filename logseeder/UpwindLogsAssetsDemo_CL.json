@@ -1,0 +1,161 @@
+{
+  "_source": "Based on official Upwind Sentinel connector schema (UpwindLogsAssets_CL) from Solutions/Upwind/Data Connectors/azuredeploy_UpwindLogsLoader_API_FunctionApp.json",
+  "_note": "Demo table named UpwindLogsAssetsDemo_CL to avoid collision with prod UpwindLogsAssets_CL.",
+  "columns": [
+    {"name": "TimeGenerated", "type": "datetime"},
+    {"name": "id", "type": "string"},
+    {"name": "category", "type": "string", "values": [
+      "Compute", "Compute", "Compute",
+      "Storage", "Storage",
+      "Database",
+      "Container", "Container",
+      "Identity",
+      "Network",
+      "Serverless",
+      "Secrets"
+    ]},
+    {"name": "sub_category", "type": "string", "values": [
+      "VirtualMachine", "ManagedKubernetes", "ServerlessFunction", "ObjectStorage",
+      "ManagedDatabase", "ContainerImage", "Pod", "ServiceAccount", "IAMRole",
+      "LoadBalancer", "APIGateway", "BlockStorage", "SecretsManager", "KeyVault"
+    ]},
+    {"name": "cloud_provider", "type": "string", "values": [
+      "aws", "aws", "aws", "aws",
+      "azure", "azure", "azure",
+      "gcp", "gcp"
+    ]},
+    {"name": "cloud_account_id", "type": "string", "values": [
+      "123456789012", "234567890123", "345678901234",
+      "sub-prod-eastus-001", "sub-dev-westus-002", "sub-shared-svcs-003",
+      "proj-prod-data-prod", "proj-shared-prod", "proj-dataeng-prod"
+    ]},
+    {"name": "resource_type", "type": "string", "values": [
+      "AWS::EC2::Instance", "AWS::S3::Bucket", "AWS::RDS::DBInstance",
+      "AWS::Lambda::Function", "AWS::IAM::Role", "AWS::ECR::Repository",
+      "AWS::EKS::Cluster", "AWS::ELB::LoadBalancer",
+      "Microsoft.Compute/virtualMachines", "Microsoft.Storage/storageAccounts",
+      "Microsoft.ContainerService/managedClusters", "Microsoft.KeyVault/vaults",
+      "Microsoft.ManagedIdentity/userAssignedIdentities", "Microsoft.Web/sites",
+      "google.compute.Instance", "google.storage.Bucket",
+      "google.container.Cluster", "google.cloudfunctions.Function",
+      "google.iam.ServiceAccount", "google.cloudsql.Instance"
+    ]},
+    {"name": "cloud_resource_id", "type": "string"},
+    {"name": "region", "type": "string", "values": [
+      "us-east-1", "us-east-1", "us-east-1",
+      "us-west-2",
+      "eu-west-1",
+      "eastus", "eastus",
+      "westus2",
+      "us-central1",
+      "us-east4"
+    ]},
+    {"name": "name", "type": "string", "values": [
+      "prd-api-gateway-01", "prd-jenkins-controller", "prd-app-server-01",
+      "prd-app-server-02", "prd-db-primary", "prd-cache-redis-01",
+      "prd-bastion-01", "prd-vpn-01", "s3-customer-exports-prd",
+      "s3-payments-archive-prd", "s3-logs-prd", "legacy-jenkins-prd",
+      "prd-eks-cluster-01", "prd-aks-eastus-01", "prd-gke-prod-01",
+      "prd-rds-payments", "prd-rds-customers", "prd-sql-managed-01",
+      "prd-vm-bastion-01", "prd-vm-app-01", "prd-vm-app-02",
+      "prd-kv-secrets", "prd-mi-runner", "prd-func-payments-webhook",
+      "prd-gce-data-pipeline", "prd-gcs-customer-data", "prd-gke-dataeng-01"
+    ]},
+    {"name": "protected_by", "type": "string", "values": [
+      "Microsoft Defender for Cloud", "Microsoft Defender for Cloud",
+      "Microsoft Defender for Cloud", "Microsoft Defender for Cloud",
+      "CrowdStrike Falcon", "CrowdStrike Falcon",
+      "SentinelOne",
+      "Upwind Runtime Sensor", "Upwind Runtime Sensor",
+      "none", "none", "none"
+    ]},
+    {"name": "status", "type": "string", "values": [
+      "Running", "Running", "Running", "Running", "Running",
+      "Stopped", "Provisioning", "Deprovisioning", "Error"
+    ]},
+    {"name": "tags", "type": "dynamic", "values": [
+      {"env": "prod", "owner": "platform", "tier": "1"},
+      {"env": "prod", "owner": "data", "tier": "1", "pci": "true"},
+      {"env": "prod", "owner": "app", "tier": "2"},
+      {"env": "staging", "owner": "platform", "tier": "3"},
+      {"env": "dev", "owner": "research", "tier": "3"},
+      {"env": "prod", "owner": "security", "tier": "1"}
+    ]},
+    {"name": "network_risk", "type": "dynamic", "values": [
+      {"score": 92, "level": "Critical", "reason": "Public 0.0.0.0/0 ingress on port 22"},
+      {"score": 88, "level": "Critical", "reason": "Public IP, weak TLS allowed"},
+      {"score": 76, "level": "High", "reason": "Excessive egress to unknown ASN"},
+      {"score": 71, "level": "High", "reason": "Permissive NSG attached"},
+      {"score": 55, "level": "Medium", "reason": "Outbound HTTP allowed broadly"},
+      {"score": 34, "level": "Low", "reason": "Standard private subnet"},
+      {"score": 18, "level": "None"}
+    ]},
+    {"name": "detection_risk", "type": "dynamic", "values": [
+      {"score": 96, "level": "Critical", "mitre_tactic": "Exfiltration", "mitre_technique": "T1567.002", "rule": "Mass GetObject calls from EC2 with no prior history"},
+      {"score": 91, "level": "Critical", "mitre_tactic": "Credential Access", "mitre_technique": "T1078.004", "rule": "Suspicious AWS::AssumeRole from new ASN"},
+      {"score": 87, "level": "High", "mitre_tactic": "Defense Evasion", "mitre_technique": "T1550.001", "rule": "Outbound to known C2 IP"},
+      {"score": 74, "level": "High", "mitre_tactic": "Persistence", "mitre_technique": "T1611", "rule": "Container privilege escalation"},
+      {"score": 62, "level": "Medium", "mitre_tactic": "Discovery", "mitre_technique": "T1580", "rule": "Mass S3 enumeration"},
+      {"score": 21, "level": "Low", "mitre_tactic": "", "mitre_technique": "", "rule": "Baseline activity"},
+      {"score": 0, "level": "None", "mitre_tactic": "", "mitre_technique": "", "rule": ""}
+    ]},
+    {"name": "vulnerability_risk", "type": "dynamic", "values": [
+      {"score": 94, "level": "Critical", "cve_count": 312, "has_kev": true},
+      {"score": 88, "level": "Critical", "cve_count": 47, "has_kev": true},
+      {"score": 82, "level": "High", "cve_count": 23, "has_kev": true},
+      {"score": 71, "level": "High", "cve_count": 14, "has_kev": false},
+      {"score": 58, "level": "Medium", "cve_count": 7, "has_kev": false},
+      {"score": 24, "level": "Low", "cve_count": 2, "has_kev": false},
+      {"score": 5, "level": "None", "cve_count": 0, "has_kev": false}
+    ]},
+    {"name": "high_privilege_risk", "type": "dynamic", "values": [
+      {"score": 95, "level": "Critical", "reason": "AdministratorAccess attached to service role"},
+      {"score": 91, "level": "Critical", "reason": "iam:PassRole * and sts:AssumeRole * across all accounts"},
+      {"score": 86, "level": "High", "reason": "Owner@subscription on production"},
+      {"score": 78, "level": "High", "reason": "roles/editor@org granted to compute SA"},
+      {"score": 64, "level": "Medium", "reason": "Wildcard ListBucket across all buckets"},
+      {"score": 32, "level": "Low", "reason": "Read-only access scoped to one resource"},
+      {"score": 8, "level": "None"}
+    ]},
+    {"name": "technologies", "type": "dynamic", "values": [
+      ["Linux", "Apache", "Log4j", "Java"],
+      ["Linux", "NGINX", "Node.js", "OpenSSL"],
+      ["Linux", "Tomcat", "Spring", "Java"],
+      ["Windows Server 2019", "IIS", "ASP.NET"],
+      ["Linux", "PostgreSQL", "pgbouncer"],
+      ["Linux", "Redis"],
+      ["Container", "Alpine", "Python"],
+      ["Container", "Distroless", "Go"]
+    ]},
+    {"name": "public_ip_addresses", "type": "dynamic", "values": [
+      ["54.221.99.12"],
+      ["3.85.144.207"],
+      ["18.213.65.18", "18.213.65.19"],
+      ["20.62.99.144"],
+      ["34.122.41.88"],
+      []
+    ]},
+    {"name": "private_ip_addresses", "type": "dynamic", "values": [
+      ["10.0.12.45"],
+      ["10.0.12.46"],
+      ["10.10.5.18", "10.10.5.19"],
+      ["172.16.4.100"],
+      ["192.168.10.22"]
+    ]},
+    {"name": "sensitive_data_at_rest", "type": "dynamic", "values": [
+      {"has_sensitive_data": true,  "types": "PII, PCI", "records_estimate": 4200000},
+      {"has_sensitive_data": true,  "types": "PCI",     "records_estimate": 980000},
+      {"has_sensitive_data": true,  "types": "PHI",     "records_estimate": 230000},
+      {"has_sensitive_data": true,  "types": "PII",     "records_estimate": 1500000},
+      {"has_sensitive_data": true,  "types": "Secrets, Credentials", "records_estimate": 47},
+      {"has_sensitive_data": false, "types": "",        "records_estimate": 0}
+    ]},
+    {"name": "sensitive_data_in_transit", "type": "dynamic", "values": [
+      {"has_sensitive_data": true,  "types": "PII",  "tls": "TLS1.3"},
+      {"has_sensitive_data": true,  "types": "PCI",  "tls": "TLS1.2"},
+      {"has_sensitive_data": true,  "types": "PHI",  "tls": "TLS1.2"},
+      {"has_sensitive_data": true,  "types": "Secrets", "tls": "TLS1.3"},
+      {"has_sensitive_data": false, "types": "",     "tls": "TLS1.3"}
+    ]}
+  ]
+}

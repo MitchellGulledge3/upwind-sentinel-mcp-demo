@@ -1,0 +1,34 @@
+UpwindLogsAssetsDemo_CL
+| where TimeGenerated >= ago(7d)
+| extend
+    NetRiskLvl = tostring(network_risk.level),
+    VulnRiskLvl = tostring(vulnerability_risk.level),
+    DetectRiskLvl = tostring(detection_risk.level),
+    PrivRiskLvl = tostring(high_privilege_risk.level),
+    NetRiskScore = toint(network_risk.score),
+    VulnRiskScore = toint(vulnerability_risk.score),
+    DetectRiskScore = toint(detection_risk.score),
+    PrivRiskScore = toint(high_privilege_risk.score),
+    HasPublicIp = array_length(public_ip_addresses) > 0,
+    HasSensitiveAtRest = tobool(sensitive_data_at_rest.has_sensitive_data),
+    HasSensitiveInTransit = tobool(sensitive_data_in_transit.has_sensitive_data),
+    Unprotected = protected_by == "none" or isempty(protected_by)
+| summarize
+    Assets = count(),
+    CriticalRisk = countif(NetRiskLvl == "Critical" or VulnRiskLvl == "Critical" or DetectRiskLvl == "Critical" or PrivRiskLvl == "Critical"),
+    HighRisk = countif(NetRiskLvl == "High" or VulnRiskLvl == "High" or DetectRiskLvl == "High" or PrivRiskLvl == "High"),
+    InternetFacing = countif(HasPublicIp),
+    SensitiveAtRest = countif(HasSensitiveAtRest),
+    SensitiveInTransit = countif(HasSensitiveInTransit),
+    UnprotectedAssets = countif(Unprotected),
+    DefenderProtected = countif(protected_by == "Microsoft Defender for Cloud"),
+    CrowdStrikeProtected = countif(protected_by == "CrowdStrike Falcon"),
+    AvgNetRiskScore = avg(NetRiskScore),
+    AvgVulnRiskScore = avg(VulnRiskScore),
+    AvgPrivRiskScore = avg(PrivRiskScore),
+    CloudProviders = make_set(cloud_provider, 10),
+    Regions = make_set(region, 15),
+    TopCategories = make_set(category, 15)
+    by cloud_provider
+| order by Assets desc
+| take 20

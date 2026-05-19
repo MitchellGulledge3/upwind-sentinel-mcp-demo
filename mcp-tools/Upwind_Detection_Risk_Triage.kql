@@ -1,0 +1,37 @@
+UpwindLogsAssetsDemo_CL
+| where TimeGenerated >= ago(7d)
+| extend
+    DetectRiskLvl = tostring(detection_risk.level),
+    DetectRiskScore = toint(detection_risk.score),
+    DetectRiskTactic = tostring(detection_risk.mitre_tactic),
+    DetectRiskTechnique = tostring(detection_risk.mitre_technique),
+    DetectRiskRule = tostring(detection_risk.rule),
+    HasPublicIp = array_length(public_ip_addresses) > 0,
+    HasSensitive = tobool(sensitive_data_at_rest.has_sensitive_data) or tobool(sensitive_data_in_transit.has_sensitive_data)
+| where DetectRiskLvl in ("Critical","High","Medium")
+| extend Severity = case(
+    DetectRiskLvl == "Critical" and HasSensitive, "Tier-1 Containment",
+    DetectRiskLvl == "Critical" and HasPublicIp, "Tier-1 Containment",
+    DetectRiskLvl == "Critical", "Tier-2 Investigate",
+    DetectRiskLvl == "High" and (HasPublicIp or HasSensitive), "Tier-2 Investigate",
+    "Tier-3 Watchlist"
+  )
+| summarize
+    Detections = count(),
+    Critical = countif(DetectRiskLvl == "Critical"),
+    High = countif(DetectRiskLvl == "High"),
+    Medium = countif(DetectRiskLvl == "Medium"),
+    Tier1Containment = countif(Severity == "Tier-1 Containment"),
+    Tier2Investigate = countif(Severity == "Tier-2 Investigate"),
+    Tier3Watchlist = countif(Severity == "Tier-3 Watchlist"),
+    OnSensitiveAssets = countif(HasSensitive),
+    OnInternetFacing = countif(HasPublicIp),
+    MaxDetectScore = max(DetectRiskScore),
+    AvgDetectScore = avg(DetectRiskScore),
+    TopTactics = make_set(DetectRiskTactic, 10),
+    TopTechniques = make_set(DetectRiskTechnique, 10),
+    TopRules = make_set(DetectRiskRule, 10),
+    ExampleAssets = make_set(name, 15)
+    by cloud_provider, region
+| order by Tier1Containment desc, Detections desc
+| take 25
